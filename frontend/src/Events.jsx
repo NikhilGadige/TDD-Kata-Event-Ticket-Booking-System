@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { money, when } from './format'
 
+const categoryBanners = new Map([
+  ['concert', 'banner-concert'],
+  ['conference', 'banner-conference'],
+  ['sports', 'banner-sports'],
+  ['theatre', 'banner-theatre'],
+])
+
 export function SearchForm({ onSearch }) {
   const [filtered, setFiltered] = useState(false)
 
@@ -49,12 +56,11 @@ export function SearchForm({ onSearch }) {
 export function EventCard({ event, now, onBook }) {
   const started = Date.parse(event.starts_at) <= now
   const soldOut = event.seats_available === 0
-  const category = ['concert', 'conference', 'sports', 'theatre'].includes(event.category)
-    ? event.category : 'other'
+  const banner = categoryBanners.get(event.category) || ''
 
   return (
     <article className="event-card panel">
-      <div className={`card-banner banner-${category}`}>
+      <div className={`card-banner ${banner}`}>
         <span className="category">{event.category}</span>
         <span className="event-code">{event.code}</span>
       </div>
@@ -75,10 +81,11 @@ export function EventCard({ event, now, onBook }) {
 
 export function BookingCard({ booking, now, onCancel }) {
   const canCancel = booking.can_cancel && Date.parse(booking.event_starts_at) > now
+  const confirmed = booking.status === 'confirmed'
   return (
     <article className="record panel">
       <div className="record-info">
-        <span className={`booking-status ${booking.status}`}>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
+        <span className={`booking-status ${confirmed ? 'confirmed' : 'cancelled'}`}>{confirmed ? 'Confirmed' : 'Cancelled'}</span>
         <h2>{booking.event_name}</h2>
         <p className="muted">{booking.event_venue} · {when(booking.event_starts_at)}</p>
         <p className="muted text-sm">Booked {when(booking.booked_at)}</p>
