@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -51,3 +52,22 @@ def attendee(client):
     response = client.post("/api/auth/register", json={"email": email, "password": USER_PASSWORD})
     assert response.status_code == 201, response.text
     return bearer(client, email, USER_PASSWORD)
+
+
+def event_data(**overrides):
+    return {
+        "code": "JAZZ-101",
+        "name": "Evening Jazz",
+        "venue": "Orchard Hall",
+        "category": "concert",
+        "starts_at": (datetime.now(UTC) + timedelta(days=15)).isoformat(),
+        "ticket_price": 24.95,
+        "seats_available": 5,
+        **overrides,
+    }
+
+
+def create_event(client, admin, **overrides):
+    response = client.post("/api/events", json=event_data(**overrides), headers=admin)
+    assert response.status_code == 201, response.text
+    return response.json()
