@@ -8,6 +8,7 @@ export function Brand() {
 export function Auth({ onSignIn, message, registering, onModeChange }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function submit(event) {
     event.preventDefault()
@@ -25,16 +26,22 @@ export function Auth({ onSignIn, message, registering, onModeChange }) {
   }
 
   return (
-    <section className="auth-card" aria-labelledby="auth-heading">
+    <section className="auth-card glass-form" aria-labelledby="auth-heading">
       <h2 id="auth-heading">{registering ? 'Create your account' : 'Sign in to Gather'}</h2>
       {message && <p className="notice" role="status">{message}</p>}
       <form onSubmit={submit} className="grid gap-4">
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-        <label>Password
-          <input name="password" type="password" required maxLength={128}
-            minLength={registering ? 8 : 1}
-            autoComplete={registering ? 'new-password' : 'current-password'} />
-        </label>
+        <div className="password-field">
+          <label htmlFor="auth-password">Password</label>
+          <div className="password-control">
+            <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'}
+              required maxLength={128} minLength={registering ? 8 : 1}
+              autoComplete={registering ? 'new-password' : 'current-password'} />
+            <button type="button" className="password-toggle" aria-controls="auth-password"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? 'Hide' : 'Show'}</button>
+          </div>
+        </div>
         {registering && <p className="muted text-sm">Use at least 8 characters.</p>}
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>

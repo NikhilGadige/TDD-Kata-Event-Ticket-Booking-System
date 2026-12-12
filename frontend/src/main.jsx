@@ -147,6 +147,7 @@ function App() {
     setQuery('')
     setNotice('')
     setRevision((value) => value + 1)
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
     window.scrollTo(0, 0)
   }
 

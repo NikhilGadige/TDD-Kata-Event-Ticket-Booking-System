@@ -78,7 +78,7 @@ export function ActionDialog({ action: { kind, target }, onClose, onSubmit }) {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="action-title" onCancel={(event) => {
+    <dialog ref={dialog} className="glass-form" aria-labelledby="action-title" onCancel={(event) => {
       event.preventDefault()
       if (!busy) onClose()
     }}>

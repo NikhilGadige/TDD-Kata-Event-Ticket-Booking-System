@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 async function signIn(page, email, password) {
   await page.goto('/')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
+  await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
@@ -16,7 +16,7 @@ async function register(page) {
 
 async function submitRegistration(page) {
   await page.getByLabel('Email').fill(`attendee-${randomUUID()}@example.com`)
-  await page.getByLabel('Password').fill('e2e-attendee-password')
+  await page.getByLabel('Password', { exact: true }).fill('e2e-attendee-password')
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
 }
 
@@ -46,9 +46,9 @@ async function seedEvents(request) {
   }
 }
 
-async function capture(page, file) {
+async function capture(page, file, fullPage = true) {
   if (process.env.CAPTURE_SCREENSHOTS === '1') {
-    await page.screenshot({ path: `../docs/screenshots/${file}.png`, fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: `../docs/screenshots/${file}.png`, fullPage, animations: 'disabled' })
   }
 }
 
@@ -72,6 +72,7 @@ test('attendee registers, searches, books, and cancels from the SPA', async ({ p
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Tickets').fill('2')
   await expect(dialog.getByText('$64.00')).toBeVisible()
+  await capture(page, 'booking-form', false)
   await dialog.getByRole('button', { name: 'Confirm booking' }).click()
   await expect(jazz.getByText('32 seats available')).toBeVisible()
   await page.getByRole('button', { name: 'My bookings' }).click()

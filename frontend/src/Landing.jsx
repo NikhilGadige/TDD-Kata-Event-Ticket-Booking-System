@@ -38,7 +38,9 @@ export function Landing({ onSignIn, message }) {
         <nav className="public-links" aria-label="Site navigation">{navLinks}</nav>
         <details className="public-menu">
           <summary>Menu</summary>
-          <nav aria-label="Mobile site navigation">{navLinks}</nav>
+          <nav aria-label="Mobile site navigation" onClick={(event) => {
+            if (event.target.closest('a')) event.currentTarget.parentElement.open = false
+          }}>{navLinks}</nav>
         </details>
       </div>
     </header>

@@ -17,6 +17,7 @@
     --line: #333944;
     --accent: #b4d3ff;
     --on-accent: #111821;
+    --glass-line: #94b5de70;
   }
   ::selection { color: var(--on-accent); background: var(--accent); }
   button, summary { cursor: pointer; }
@@ -113,6 +114,7 @@
   .featured-footer strong { @apply text-lg tabular-nums; }
   .section-heading { @apply mb-4 flex flex-wrap items-end justify-between gap-3; }
   .section-heading h1, .section-heading h2 { @apply text-3xl sm:text-[2.75rem]; }
+  #upcoming-heading { @apply scroll-mt-6; }
   .section-heading p { @apply pb-1 text-sm; }
   .search { @apply mb-6 grid gap-3 p-3 sm:p-4; }
   .search-toolbar { @apply flex flex-wrap items-end gap-2.5; }
@@ -259,13 +261,19 @@
   }
   .steps h3 { @apply mb-2 text-xl; }
   .steps p, .questions p { @apply text-sm leading-relaxed; color: var(--muted); }
-  .access-layout { @apply grid gap-6 md:grid-cols-[1fr_minmax(0,480px)] md:items-center; }
+  .access-layout { @apply relative isolate grid gap-6 md:grid-cols-[1fr_minmax(0,480px)] md:items-center; }
+  .access-layout::before {
+    content: "";
+    @apply pointer-events-none absolute inset-y-0 right-0 -z-10 w-full md:w-2/3;
+    background: radial-gradient(ellipse at 80% 35%, #2e46699c, transparent 60%),
+      radial-gradient(ellipse at 45% 65%, #342b598c, transparent 65%);
+  }
   .access-layout > div {
     @apply flex min-h-48 flex-col justify-end rounded-xl border px-5 py-6 md:min-h-72 md:px-7;
     border-color: #505963;
     background: linear-gradient(0deg, #101521f7 6%, #14172877 78%), #1b2040 url("/stage.png") center / cover no-repeat;
   }
-  .auth-card { @apply rounded-lg border p-5 sm:p-7; background: var(--surface); border-color: var(--line); }
+  .auth-card { @apply rounded-2xl border p-5 sm:p-7; }
   .auth-card h2 { @apply mb-5 text-[1.75rem]; }
   .auth-card > .text-link { @apply mt-5; }
   .question-layout { @apply grid gap-5 md:grid-cols-[1fr_1.4fr]; }
@@ -276,19 +284,45 @@
   .landing-footer { @apply mx-auto flex max-w-[1248px] items-center justify-between border-t p-6; border-color: var(--line); }
 
   dialog {
-    @apply m-auto w-[calc(100%-2rem)] max-w-[34rem] rounded-lg border p-5 sm:p-6;
-    background: var(--surface);
-    border-color: #566172;
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[34rem] overflow-y-auto rounded-2xl border p-5 sm:p-6;
     color: var(--ink);
     overflow-wrap: anywhere;
   }
-  dialog::backdrop { background: #080a10c9; }
+  dialog::backdrop { background: #080d17b8; backdrop-filter: blur(5px); }
   .dialog-heading { @apply mb-4 flex items-center justify-between gap-3; }
   .dialog-heading h2 { @apply text-2xl; }
   .close-button { @apply grid h-8 w-8 place-items-center rounded-md text-xl; background: #2d3542; }
   .dialog-actions { @apply flex flex-wrap justify-end gap-2; }
-  .dialog-total { @apply flex justify-between rounded-lg p-3 tabular-nums; background: #232d3d; }
+  .dialog-total {
+    @apply flex justify-between rounded-lg border p-3 tabular-nums;
+    background: #21324a99;
+    border-color: var(--glass-line);
+  }
   .event-fields { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
+
+  .glass-form {
+    border-color: var(--glass-line);
+    background: linear-gradient(140deg, #293a54d9, #151e2ceb 58%, #1e2638e8);
+    box-shadow: inset 0 1px 0 #d0e7ff26, 0 15px 36px #070d1952;
+    backdrop-filter: blur(18px);
+  }
+  .glass-form input {
+    min-height: 44px;
+    border-color: #8199bc91;
+    background: #0a1322a8;
+  }
+  .glass-form input:hover { border-color: #aec6e5; }
+  .password-field { @apply grid gap-1.5; }
+  .password-control { @apply relative; }
+  .password-control input { @apply pr-[5.25rem]; }
+  .password-toggle {
+    @apply absolute inset-y-0 right-0 min-w-[4.5rem] rounded-r-lg border-l px-3 text-sm font-semibold;
+    border-color: #8199bc91;
+    color: var(--accent);
+    background: #2f466977;
+  }
+  .password-toggle:hover { background: #4969959e; }
+  .password-toggle:focus-visible { outline-offset: -3px; }
 }
 
 @media (max-width: 639px) {
@@ -312,7 +346,13 @@
   to { opacity: 1; }
 }
 
+@keyframes veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
   .landing-intro, .hero > div, .page-section, .notice { animation: appear 440ms ease-out both; }
   .landing-frame, .featured-event { animation: appear 570ms 110ms ease-out both; }
   .landing-frame img { animation: image-arrive 1200ms ease-out both; }
@@ -320,6 +360,12 @@
   .event-card, .record, .empty-state, dialog[open], .questions details[open] p {
     animation: appear 300ms ease-out both;
   }
+  .landing-section:target .landing-section-heading, #access:target .auth-card,
+  #questions:target h2, #upcoming-heading:target, .search details[open] .filter-fields {
+    animation: appear 320ms ease-out both;
+  }
+  dialog[open]::backdrop { animation: veil-in 260ms ease-out both; }
+  .glass-form input, .password-toggle { transition: background-color 180ms ease, border-color 180ms ease; }
   .event-card:nth-child(2), .record:nth-child(2) { animation-delay: 45ms; }
   .event-card:nth-child(3), .record:nth-child(3) { animation-delay: 90ms; }
   .event-skeleton { animation: loading-pulse 780ms ease-in-out 3 alternate; }

@@ -33,7 +33,7 @@ export function SearchForm({ initialCategory, onSearch }) {
   }
 
   return (
-    <form id="event-search" className="search panel" onSubmit={submit} onReset={(event) => {
+    <form id="event-search" className="search panel glass-form" onSubmit={submit} onReset={(event) => {
       const category = event.currentTarget.elements.namedItem('category')
       category.defaultValue = ''
       setFiltered(false)
