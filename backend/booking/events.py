@@ -4,12 +4,13 @@ from decimal import Decimal
 from typing import Annotated
 
 from bson import ObjectId
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from booking.auth import AdminUser, SignedInUser
+from booking.database import BookingDatabase
 
 router = APIRouter(prefix="/api/events", tags=["Events"])
 MAX_SEATS = 2_147_483_647
@@ -136,40 +137,40 @@ def search_filter(params):
     return criteria
 
 
-def matching_events(request, params):
-    records = request.app.state.db.events.find(
+def matching_events(db, params):
+    records = db.events.find(
         search_filter(params), {"bookings": 0},
     ).sort([("starts_at", 1), ("_id", 1)])
     return [event_response(document) for document in records]
 
 
 @router.get("")
-def list_events(request: Request, _user: SignedInUser) -> list[Event]:
-    return matching_events(request, EventSearch())
+def list_events(db: BookingDatabase, _user: SignedInUser) -> list[Event]:
+    return matching_events(db, EventSearch())
 
 
 @router.get("/search")
-def search_events(request: Request, _user: SignedInUser, params: Annotated[EventSearch, Query()]) -> list[Event]:
-    return matching_events(request, params)
+def search_events(db: BookingDatabase, _user: SignedInUser, params: Annotated[EventSearch, Query()]) -> list[Event]:
+    return matching_events(db, params)
 
 
 @router.post("", status_code=201)
-def create_event(body: NewEvent, request: Request, _admin: AdminUser) -> Event:
+def create_event(body: NewEvent, db: BookingDatabase, _admin: AdminUser) -> Event:
     document = {
         **event_values(body), "seats_available": body.seats_available,
         "capacity": body.seats_available, "deleted": False, "bookings": [],
     }
     try:
-        request.app.state.db.events.insert_one(document)
+        db.events.insert_one(document)
     except DuplicateKeyError as error:
         raise HTTPException(409, "This event code is already in use.") from error
     return event_response(document)
 
 
 @router.put("/{event_id}")
-def update_event(event_id: str, body: EventDetails, request: Request, _admin: AdminUser) -> Event:
+def update_event(event_id: str, body: EventDetails, db: BookingDatabase, _admin: AdminUser) -> Event:
     try:
-        document = request.app.state.db.events.find_one_and_update(
+        document = db.events.find_one_and_update(
             event_filter(event_id), {"$set": event_values(body)},
             projection={"bookings": 0}, return_document=ReturnDocument.AFTER,
         )
@@ -179,16 +180,16 @@ def update_event(event_id: str, body: EventDetails, request: Request, _admin: Ad
 
 
 @router.delete("/{event_id}", status_code=204)
-def delete_event(event_id: str, request: Request, _admin: AdminUser) -> Response:
-    result = request.app.state.db.events.update_one(event_filter(event_id), {"$set": {"deleted": True}})
+def delete_event(event_id: str, db: BookingDatabase, _admin: AdminUser) -> Response:
+    result = db.events.update_one(event_filter(event_id), {"$set": {"deleted": True}})
     if not result.matched_count:
         raise HTTPException(404, "Event not found.")
     return Response(status_code=204)
 
 
 @router.post("/{event_id}/add-seats")
-def add_seats(event_id: str, body: SeatAddition, request: Request, _admin: AdminUser) -> Event:
-    events = request.app.state.db.events
+def add_seats(event_id: str, body: SeatAddition, db: BookingDatabase, _admin: AdminUser) -> Event:
+    events = db.events
     identity = event_filter(event_id)
     document = events.find_one_and_update(
         {**identity, "capacity": {"$lte": MAX_SEATS - body.seats}},

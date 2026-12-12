@@ -2,11 +2,12 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from bson import ObjectId
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 from pymongo import ReturnDocument
 
 from booking.auth import SignedInUser
+from booking.database import BookingDatabase
 from booking.events import PositiveSeats, event_filter, identify
 
 router = APIRouter(prefix="/api", tags=["Bookings"])
@@ -53,8 +54,8 @@ def selected_booking(booking_id):
 
 
 @router.post("/events/{event_id}/book", status_code=201)
-def book_event(event_id: str, body: TicketRequest, request: Request, user: SignedInUser) -> Booking:
-    events = request.app.state.db.events
+def book_event(event_id: str, body: TicketRequest, db: BookingDatabase, user: SignedInUser) -> Booking:
+    events = db.events
     identity = event_filter(event_id)
     booking_id = ObjectId()
     tickets = body.tickets
@@ -83,9 +84,9 @@ def book_event(event_id: str, body: TicketRequest, request: Request, user: Signe
 
 
 @router.get("/bookings/me")
-def my_bookings(request: Request, user: SignedInUser) -> list[Booking]:
+def my_bookings(db: BookingDatabase, user: SignedInUser) -> list[Booking]:
     owner = {"bookings.user_id": ObjectId(user.id)}
-    records = request.app.state.db.events.aggregate([
+    records = db.events.aggregate([
         {"$match": owner},
         {"$project": {"bookings": 1, "starts_at": 1}},
         {"$unwind": "$bookings"},
@@ -96,8 +97,8 @@ def my_bookings(request: Request, user: SignedInUser) -> list[Booking]:
 
 
 @router.post("/bookings/{booking_id}/cancel")
-def cancel_booking(booking_id: str, request: Request, user: SignedInUser) -> Booking:
-    events = request.app.state.db.events
+def cancel_booking(booking_id: str, db: BookingDatabase, user: SignedInUser) -> Booking:
+    events = db.events
     identity = identify(booking_id, "Booking")
     event = events.find_one({"bookings._id": identity}, selected_booking(identity))
     if event is None:

@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, TypeAdapter
 from pymongo.errors import DuplicateKeyError
+from booking.database import BookingDatabase
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 bearer = HTTPBearer(auto_error=False)
@@ -69,6 +70,7 @@ def unauthorized(detail):
 
 def current_user(
     request: Request,
+    db: BookingDatabase,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> User:
     if credentials is None:
@@ -82,7 +84,7 @@ def current_user(
             raise jwt.InvalidTokenError()
     except jwt.InvalidTokenError as error:
         raise unauthorized("Invalid or expired session.") from error
-    document = request.app.state.db.users.find_one({"_id": ObjectId(claims["sub"])})
+    document = db.users.find_one({"_id": ObjectId(claims["sub"])})
     if document is None:
         raise unauthorized("Invalid or expired session.")
     return public_user(document)
@@ -101,8 +103,8 @@ AdminUser = Annotated[User, Depends(require_admin)]
 
 
 @router.post("/register", status_code=201)
-def register(body: Registration, request: Request) -> User:
-    users = request.app.state.db.users
+def register(body: Registration, db: BookingDatabase) -> User:
+    users = db.users
     document = {
         "email": body.email.casefold(),
         "password_hash": password_hash.hash(body.password),
@@ -116,8 +118,8 @@ def register(body: Registration, request: Request) -> User:
 
 
 @router.post("/login")
-def login(body: Credentials, request: Request) -> Session:
-    document = request.app.state.db.users.find_one({"email": body.email.casefold()})
+def login(body: Credentials, request: Request, db: BookingDatabase) -> Session:
+    document = db.users.find_one({"email": body.email.casefold()})
     stored_hash = document["password_hash"] if document else dummy_hash
     if not password_hash.verify(body.password, stored_hash) or document is None:
         raise unauthorized("Invalid email or password.")
