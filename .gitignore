@@ -1,0 +1,13 @@
+Assignment_PDF/
+.env
+.env.*
+!.env.example
+.venv/
+.mongo/
+__pycache__/
+.pytest_cache/
+.coverage
+node_modules/
+dist/
+test-results/
+playwright-report/
