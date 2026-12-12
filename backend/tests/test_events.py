@@ -77,6 +77,16 @@ def test_lists_upcoming_and_filters_by_all_supported_fields(client, admin, atten
     assert client.get("/api/events/search", headers=attendee, params={"name": ".*"}).json() == []
 
 
+def test_admin_can_manage_past_events_without_exposing_them_to_attendees(client, admin, attendee):
+    event = create_event(client, admin, starts_at=(datetime.now(UTC) - timedelta(days=2)).isoformat())
+    path = "/api/events?include_past=true"
+    assert client.get("/api/events", headers=admin).json() == []
+    assert client.get(path, headers=attendee).status_code == 403
+    assert [item["id"] for item in client.get(path, headers=admin).json()] == [event["id"]]
+    assert client.delete(f"/api/events/{event['id']}", headers=admin).status_code == 204
+    assert client.get(path, headers=admin).json() == []
+
+
 @pytest.mark.parametrize("params", [
     {"min_price": 8, "max_price": 2},
     {"date_from": "2099-04-01", "date_to": "2099-03-01"},
