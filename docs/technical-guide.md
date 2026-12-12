@@ -38,8 +38,12 @@ Embedding keeps each inventory mutation atomic on a standalone MongoDB instance.
 
 ## Artwork
 
-The public landing page introduces the booking workflow and links to account creation and sign-in. The dark theme uses self-hosted Host Grotesk for headings and Instrument Sans for body copy. The event dashboard adds category shortcuts to the existing combined search.
+The public landing page introduces the booking workflow, previews a sample ticket and lets visitors pick a category before registration. The selected category carries through to their first event search. The dark theme uses self-hosted Host Grotesk for headings and Instrument Sans for body copy. The event dashboard highlights the first bookable event in the current results and offers relevant actions for empty views. Entrance, feedback and hover motion respect the browser’s reduced-motion preference.
 
 The bundled [stage photograph](../frontend/public/stage.png) was generated using the built-in OpenAI ImageGen tool with this prompt.
 
 > Photorealistic editorial photograph for the right half of a sophisticated live event discovery dashboard hero. Very wide crop. A small anonymous audience seen from behind in silhouette in a dark indoor venue. Cyan spotlights and purple haze converge on a small distant stage, especially on the right. Black plum shadows on the left for a gradient into a dark interface. Cinematic low-light event photography, slight natural grain, crisp highlights, realistic atmospheric texture. No readable text, no logos, no lettering or watermarks.
+
+The built-in OpenAI ImageGen tool also generated the [event category contact sheet](../frontend/public/event-categories.png) used in the gallery and category artwork on event cards.
+
+> Create one 3:2 landscape photographic contact sheet intended for use as a four-category sprite on a dark event-ticketing site. Exactly four equally sized edge-to-edge quadrants in a precise 2×2 grid, no margins, no gutters, no borders. Top left: electrifying live concert with a warm coral-lit singer in silhouette amid violet stage light and audience. Top right: modern design conference, speaker on a deep cobalt stage, audience silhouettes and luminous abstract screen, no readable text. Bottom left: dramatic indoor basketball game, amber court lighting, two athletes near the hoop, authentic motion. Bottom right: theatre performance with rose-wine curtains and a performer in a warm spotlight on a moody stage. Each quadrant is an independent professionally composed wide editorial photograph, distinct palette and centered subject suitable to crop. Deep shadows, soft photographic grain, believable anatomy. No lettering, watermarks, fake UI or team logos.

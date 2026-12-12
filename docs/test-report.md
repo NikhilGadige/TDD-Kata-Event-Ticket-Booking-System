@@ -5,12 +5,14 @@ Verified December 12, 2026 on Windows with Python 3.11.9, Node.js 20.18.0, Mongo
 | Suite | Result | Coverage |
 | --- | --- | --- |
 | FastAPI integration tests against MongoDB | 27 passed | 96% line coverage across the backend package |
-| Playwright browser workflows | 4 passed | Public landing, responsive navigation, attendee registration, category and name filters, booking and cancellation, and organizer event management |
+| Playwright browser workflows | 5 passed | Public landing, responsive navigation, reduced motion, category onboarding, empty-state actions, booking and cancellation, and organizer event management |
 | Vite production build | Passed | React and Tailwind compiled into `frontend/dist` |
 
 The API suite exercises registration and login, expired tokens, administrator authorization, unique event codes, combined search, invalid seat and ticket counts, booking price snapshots, cancellation ownership and deadlines, and deleted-event history. It also sends four concurrent requests for the last seat and four concurrent cancellation requests. Each operation succeeds once, and inventory returns to its original value after cancellation.
 
 The browser tests exercise the React application over HTTP through Vite and FastAPI. They seed public-facing sample events through the authenticated API and verify the booking and cancellation side effects in the UI. Each test suite uses its own temporary MongoDB database and removes it after use.
+
+The category onboarding scenario intercepts the event list only to verify both filtered and unfiltered empty states. It checks that the selected category reaches the API request, that clearing filters restores the default view, and that the empty booking view returns to discovery.
 
 Desktop and 390-pixel mobile captures were reviewed for the redesigned landing page. A separate smoke check confirmed that Uvicorn loads the backend environment file and connects to the local MongoDB service.
 
@@ -48,3 +50,4 @@ Run the browser suite with `CAPTURE_SCREENSHOTS=1` to regenerate the README scre
 | Browser workflows | `7129c9c` · 3 failed awaiting absent UI | `320522f` · 3 passed |
 | Administrator access to past events | `e01a7cf` · failed because the requested role restriction was missing | `f8d13f8` · 27 total backend tests passed |
 | Public landing and category filters | `127db60` · 3 failed awaiting the new landing and filters | `3c33774` · 4 browser workflows passed |
+| Category onboarding and empty-state navigation | `5572419` · failed awaiting the category entry point | `d41960e` · 5 browser workflows passed |
