@@ -95,6 +95,7 @@ function App() {
   let path = '/events'
   if (view === 'events' && query) path = `/events/search?${query}`
   if (view === 'bookings') path = '/bookings/me'
+  if (view === 'admin') path = '/events?include_past=true'
   const result = useRecords(path, token, revision, onExpired)
 
   useEffect(() => {
@@ -173,7 +174,7 @@ function App() {
           <h1 id="admin-heading">Manage events</h1>
           <button className="btn btn-primary" onClick={() => openAction('create')}>New event</button>
         </div>
-        <RecordList result={result} empty="There are no upcoming events to manage.">
+        <RecordList result={result} empty="There are no events to manage.">
           {(events) => <div className="record-list">{events.map((event) => <AdminCard key={event.id}
             event={event} onAction={openAction} />)}</div>}
         </RecordList>

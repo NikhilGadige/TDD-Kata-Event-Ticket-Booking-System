@@ -9,7 +9,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstrai
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from booking.auth import AdminUser, SignedInUser
+from booking.auth import AdminUser, SignedInUser, require_admin
 from booking.database import BookingDatabase
 
 router = APIRouter(prefix="/api/events", tags=["Events"])
@@ -137,21 +137,24 @@ def search_filter(params):
     return criteria
 
 
-def matching_events(db, params):
+def matching_events(db, criteria):
     records = db.events.find(
-        search_filter(params), {"bookings": 0},
+        criteria, {"bookings": 0},
     ).sort([("starts_at", 1), ("_id", 1)])
     return [event_response(document) for document in records]
 
 
 @router.get("")
-def list_events(db: BookingDatabase, _user: SignedInUser) -> list[Event]:
-    return matching_events(db, EventSearch())
+def list_events(db: BookingDatabase, user: SignedInUser, include_past: bool = False) -> list[Event]:
+    if include_past:
+        require_admin(user)
+        return matching_events(db, {"deleted": False})
+    return matching_events(db, search_filter(EventSearch()))
 
 
 @router.get("/search")
 def search_events(db: BookingDatabase, _user: SignedInUser, params: Annotated[EventSearch, Query()]) -> list[Event]:
-    return matching_events(db, params)
+    return matching_events(db, search_filter(params))
 
 
 @router.post("", status_code=201)
