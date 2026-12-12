@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #201a29;
+    background: #f7f6f3;
+    font-synthesis: none;
+    --ink: #201a29;
+    --muted: #605968;
+    --line: #e5dfe8;
+    --primary: #5635bf;
+  }
+
+  button, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid #6e4cdb; outline-offset: 3px; }
+  label { @apply grid gap-1.5 text-sm font-semibold; }
+  input {
+    @apply w-full min-w-0 rounded-lg border bg-white px-3 py-2.5 text-sm font-normal;
+    border-color: #d9d1de;
+    color: var(--ink);
+  }
+  input::placeholder { color: #736b7b; }
+  h1, h2, h3 { overflow-wrap: anywhere; letter-spacing: -0.035em; }
+}
+
+@layer components {
+  .brand { @apply inline-flex items-center gap-2.5 text-2xl font-extrabold tracking-tight; }
+  .brand-mark {
+    width: 29px;
+    height: 22px;
+    border-radius: 5px;
+    transform: rotate(-12deg);
+    background: radial-gradient(circle at left, #fff 3px, transparent 3.5px),
+      radial-gradient(circle at right, #fff 3px, transparent 3.5px), var(--primary);
+  }
+  .brand-mark::after {
+    content: "";
+    display: block;
+    height: 12px;
+    width: 1px;
+    border-left: 1px dashed #fff;
+    margin: 5px 0 0 18px;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition-colors;
+    border-color: transparent;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #4326a5; }
+  .btn-secondary { color: var(--ink); border-color: #d9d1de; background: #fff; }
+  .btn-secondary:hover:not(:disabled) { background: #f2eef8; }
+  .btn-danger { background: #ac2348; color: #fff; }
+  .btn-danger-outline { border-color: #f0c9d2; color: #952244; background: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #871836; }
+  .btn-danger-outline:hover:not(:disabled) { background: #fff0f3; }
+  .btn:disabled { background: #efedf0; color: #6c6574; border-color: #efedf0; }
+  .text-link { @apply text-sm font-semibold; color: var(--primary); }
+  .text-link:hover { text-decoration: underline; }
+  .panel { @apply rounded-2xl border bg-white; border-color: var(--line); }
+  .muted { color: var(--muted); }
+  .notice, .error, .empty { @apply rounded-xl px-4 py-3 text-sm; }
+  .notice { @apply mb-5; background: #e8f7ee; color: #24573b; }
+  .error { background: #fcecf0; color: #881c3d; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); }
+
+  .site-header { @apply border-b bg-white; border-color: var(--line); }
+  .header-content {
+    @apply mx-auto flex min-h-[72px] max-w-[1224px] flex-wrap items-center justify-between gap-x-5 px-4 sm:px-8;
+  }
+  .header-content nav { @apply flex items-center gap-1; }
+  .header-content nav button { @apply rounded-lg px-3 py-2 text-sm font-semibold; color: var(--muted); }
+  .header-content nav button:hover { background: #f6f3fa; }
+  .header-content nav button[aria-current] { background: #eee8fc; color: #4d2aa8; }
+  .account { @apply flex items-center gap-3; }
+  .account-avatar {
+    @apply grid h-8 w-8 place-items-center rounded-full text-sm font-bold;
+    background: #e9defb;
+    color: #4d2aa8;
+  }
+  .page { @apply mx-auto max-w-[1224px] px-4 pb-16 pt-6 sm:px-8 sm:pt-8; }
+  .hero {
+    @apply mb-8 flex min-h-[270px] items-center overflow-hidden rounded-3xl px-6 py-10 text-white sm:min-h-[335px] sm:px-12;
+    background: linear-gradient(90deg, #140e22 0%, #140e22e8 22%, #140e2250 62%, #140e221a 100%),
+      #140e22 url("/stage.png") right center / cover no-repeat;
+  }
+  .hero h1 { @apply text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-7xl; }
+  .hero p { @apply mt-5 max-w-xs text-sm sm:max-w-none sm:text-base; color: #e7ddf7; }
+  .section-heading { @apply mb-4 flex flex-wrap items-end justify-between gap-3; }
+  .section-heading h1, .section-heading h2 { @apply text-3xl font-bold sm:text-4xl; }
+  .section-heading p { @apply pb-1 text-sm; }
+  .search { @apply mb-5 grid gap-3 p-3; }
+  .search-toolbar { @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 sm:flex; }
+  .search-toolbar button { @apply whitespace-nowrap; }
+  .search summary { @apply w-max rounded px-1 text-sm font-semibold; color: var(--primary); }
+  .filter-fields { @apply mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6; }
+  .event-grid { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .event-card { @apply flex min-w-0 flex-col overflow-hidden; }
+  .card-banner {
+    @apply relative flex min-h-16 items-center justify-between gap-2 overflow-hidden px-5 py-4;
+    background: linear-gradient(120deg, var(--banner-start), var(--banner-end));
+    --banner-start: #f0e8fa;
+    --banner-end: #eee9f3;
+    --stripe: #fff8;
+  }
+  .card-banner::before {
+    content: "";
+    position: absolute;
+    right: 22%;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 8px, var(--stripe) 8px 9px);
+    pointer-events: none;
+  }
+  .banner-concert { --banner-start: #e3d1fc; --banner-end: #f0e0f2; }
+  .banner-conference { --banner-start: #cee9df; --banner-end: #e0f0e5; }
+  .banner-sports { --banner-start: #f8dcc7; --banner-end: #f8ece1; }
+  .banner-theatre { --banner-start: #f6d9e4; --banner-end: #f4e5ee; }
+  .category, .event-code {
+    @apply relative truncate text-xs font-semibold;
+    color: #42364d;
+  }
+  .category { @apply rounded-full bg-white/70 px-2.5 py-1 capitalize; }
+  .event-code { @apply font-mono; }
+  .card-content { @apply flex flex-1 flex-col px-5 pb-5 pt-4; }
+  .event-date { @apply text-xs font-bold; color: #5835ac; }
+  .card-content h3, .record-info h2 { @apply mt-1 text-xl font-bold; }
+  .card-content > .muted { @apply mt-1 break-words text-sm; }
+  .card-footer { @apply mt-5 flex items-end justify-between gap-3 border-t pt-3; border-color: var(--line); }
+  .card-footer strong { @apply text-lg; }
+  .record-list { @apply grid gap-3; }
+  .record { @apply flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6; }
+  .record-info { @apply min-w-0 space-y-1 break-words; }
+  .record-actions { @apply flex flex-wrap items-center gap-2; }
+  .booking-status { @apply inline-block rounded-full px-2.5 py-1 text-xs font-bold; }
+  .confirmed { color: #21583a; background: #e8f7ee; }
+  .cancelled { color: #685166; background: #f3eaf2; }
+
+  .auth-page {
+    @apply mx-auto grid min-h-screen max-w-[1224px] items-center gap-6 p-4 sm:p-8 md:grid-cols-[minmax(280px,420px)_1fr];
+  }
+  .auth-card { @apply rounded-3xl border bg-white p-6 sm:p-9; border-color: var(--line); }
+  .auth-card h1 { @apply mb-6 mt-8 text-3xl font-bold; }
+  .auth-card > .text-link { @apply mt-5; }
+  .auth-art {
+    @apply hidden h-[580px] rounded-3xl md:block;
+    background: #140e22 url("/stage.png") center / cover no-repeat;
+  }
+  dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-w-[34rem] rounded-2xl border bg-white p-5 sm:p-6;
+    border-color: var(--line);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop { background: #160c27a8; }
+  .dialog-heading { @apply mb-4 flex items-center justify-between gap-3; }
+  .dialog-heading h2 { @apply text-2xl font-bold; }
+  .close-button { @apply grid h-8 w-8 place-items-center rounded-md text-xl; background: #f1edf6; }
+  .dialog-actions { @apply flex flex-wrap justify-end gap-2; }
+  .dialog-total { @apply flex justify-between rounded-lg p-3; background: #f1edf8; }
+  .event-fields { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
+}
+
+@media (max-width: 639px) {
+  .header-content { padding-top: 12px; padding-bottom: 10px; row-gap: 10px; }
+  .header-content nav { order: 3; width: 100%; }
+  .header-content nav button { padding-left: 9px; padding-right: 9px; }
+}

@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import { money, when } from './format'
+
+export function SearchForm({ onSearch }) {
+  const [filtered, setFiltered] = useState(false)
+
+  function submit(event) {
+    event.preventDefault()
+    const values = new URLSearchParams()
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (!value.trim()) continue
+      if (key === 'date_from' || key === 'date_to') {
+        const time = key === 'date_from' ? '00:00:00.000' : '23:59:59.999'
+        values.set(key, new Date(`${value}T${time}`).toISOString())
+      } else {
+        values.set(key, value.trim())
+      }
+    }
+    setFiltered(values.size > 0)
+    onSearch(values.toString())
+  }
+
+  return (
+    <form className="search panel" onSubmit={submit} onReset={() => {
+      setFiltered(false)
+      onSearch('')
+    }}>
+      <div className="search-toolbar">
+        <label className="sr-only" htmlFor="search-name">Event name</label>
+        <input id="search-name" name="name" type="search" placeholder="Search by event name" maxLength={120} />
+        <button className="btn btn-primary">Search events</button>
+        {filtered && <button className="btn btn-secondary" type="reset">Clear</button>}
+      </div>
+      <details>
+        <summary>More filters</summary>
+        <div className="filter-fields">
+          <label>Venue<input name="venue" maxLength={120} /></label>
+          <label>Category<input name="category" maxLength={40} placeholder="e.g. concert" /></label>
+          <label>From date<input name="date_from" type="date" /></label>
+          <label>To date<input name="date_to" type="date" /></label>
+          <label>Minimum price<input name="min_price" type="number" min="0" step="0.01" /></label>
+          <label>Maximum price<input name="max_price" type="number" min="0" step="0.01" /></label>
+        </div>
+      </details>
+    </form>
+  )
+}
+
+export function EventCard({ event, now, onBook }) {
+  const started = Date.parse(event.starts_at) <= now
+  const soldOut = event.seats_available === 0
+  const category = ['concert', 'conference', 'sports', 'theatre'].includes(event.category)
+    ? event.category : 'other'
+
+  return (
+    <article className="event-card panel">
+      <div className={`card-banner banner-${category}`}>
+        <span className="category">{event.category}</span>
+        <span className="event-code">{event.code}</span>
+      </div>
+      <div className="card-content">
+        <p className="event-date">{when(event.starts_at)}</p>
+        <h3>{event.name}</h3>
+        <p className="muted">{event.venue}</p>
+        <div className="card-footer">
+          <div><strong>{money(event.ticket_price)}</strong><p className="muted text-sm">{event.seats_available} seats available</p></div>
+          <button className="btn btn-primary" disabled={started || soldOut} onClick={() => onBook(event)}>
+            {started ? 'Started' : soldOut ? 'Sold out' : 'Book'}
+          </button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export function BookingCard({ booking, now, onCancel }) {
+  const canCancel = booking.can_cancel && Date.parse(booking.event_starts_at) > now
+  return (
+    <article className="record panel">
+      <div className="record-info">
+        <span className={`booking-status ${booking.status}`}>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
+        <h2>{booking.event_name}</h2>
+        <p className="muted">{booking.event_venue} · {when(booking.event_starts_at)}</p>
+        <p className="muted text-sm">Booked {when(booking.booked_at)}</p>
+      </div>
+      <div className="record-actions">
+        <p><strong>{money(booking.total_price)}</strong> · {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</p>
+        {canCancel && <button className="btn btn-secondary" onClick={() => onCancel(booking)}>Cancel booking</button>}
+      </div>
+    </article>
+  )
+}
+
+export function AdminCard({ event, onAction }) {
+  return (
+    <article className="record panel">
+      <div className="record-info">
+        <p className="event-date">{event.code} · {event.category}</p>
+        <h2>{event.name}</h2>
+        <p className="muted">{event.venue} · {when(event.starts_at)}</p>
+        <p>{money(event.ticket_price)} · <span>{event.seats_available} seats available</span></p>
+      </div>
+      <div className="record-actions">
+        <button className="btn btn-secondary" onClick={() => onAction('edit', event)}>Edit</button>
+        <button className="btn btn-secondary" onClick={() => onAction('seats', event)}>Add seats</button>
+        <button className="btn btn-danger-outline" onClick={() => onAction('delete', event)}>Delete</button>
+      </div>
+    </article>
+  )
+}
