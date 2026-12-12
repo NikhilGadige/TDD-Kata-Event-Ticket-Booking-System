@@ -8,8 +8,17 @@ const categoryBanners = new Map([
   ['theatre', 'banner-theatre'],
 ])
 
+const categories = [
+  ['', 'All categories'],
+  ['concert', 'Concerts'],
+  ['conference', 'Conferences'],
+  ['sports', 'Sports'],
+  ['theatre', 'Theatre'],
+]
+
 export function SearchForm({ onSearch }) {
   const [filtered, setFiltered] = useState(false)
+  const [activeCategory, setActiveCategory] = useState('')
 
   function submit(event) {
     event.preventDefault()
@@ -24,19 +33,32 @@ export function SearchForm({ onSearch }) {
       }
     }
     setFiltered(values.size > 0)
+    setActiveCategory(values.get('category')?.toLowerCase() || '')
     onSearch(values.toString())
+  }
+
+  function selectCategory(event, category) {
+    const form = event.currentTarget.form
+    form.elements.namedItem('category').value = category
+    form.requestSubmit()
   }
 
   return (
     <form className="search panel" onSubmit={submit} onReset={() => {
       setFiltered(false)
+      setActiveCategory('')
       onSearch('')
     }}>
       <div className="search-toolbar">
-        <label className="sr-only" htmlFor="search-name">Event name</label>
-        <input id="search-name" name="name" type="search" placeholder="Search by event name" maxLength={120} />
+        <label className="search-name" htmlFor="search-name">Event name
+          <input id="search-name" name="name" type="search" placeholder="Search upcoming events" maxLength={120} />
+        </label>
         <button className="btn btn-primary">Search events</button>
         {filtered && <button className="btn btn-secondary" type="reset">Clear</button>}
+      </div>
+      <div className="category-filters" aria-label="Filter by category" role="group">
+        {categories.map(([category, label]) => <button type="button" key={category}
+          aria-pressed={activeCategory === category} onClick={(event) => selectCategory(event, category)}>{label}</button>)}
       </div>
       <details>
         <summary>More filters</summary>

@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/host-grotesk/latin-500.css'
+import '@fontsource/host-grotesk/latin-600.css'
+import '@fontsource/instrument-sans/latin-400.css'
+import '@fontsource/instrument-sans/latin-600.css'
+import '@fontsource/instrument-sans/latin-700.css'
 import { api } from './api'
 import { ActionDialog } from './ActionDialog'
-import { Auth, Brand } from './Auth'
+import { Brand } from './Auth'
 import { AdminCard, BookingCard, EventCard, SearchForm } from './Events'
+import { Landing } from './Landing'
 import './styles.css'
 
 const sessionKey = 'gather-session'
@@ -90,6 +96,10 @@ function App() {
     setNotice(message)
     setView('events')
     setQuery('')
+    const anchor = message ? '#access' : ''
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + anchor)
+    if (message) requestAnimationFrame(() => document.getElementById('access')?.scrollIntoView())
+    else window.scrollTo(0, 0)
   }, [])
   const onExpired = useCallback(() => endSession('Your session expired. Sign in to continue.'), [endSession])
   let path = '/events'
@@ -109,6 +119,8 @@ function App() {
     setClock(Date.now())
     setSession(nextSession)
     setNotice('')
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    window.scrollTo(0, 0)
   }
 
   function navigate(nextView) {
@@ -132,7 +144,7 @@ function App() {
     setRevision((value) => value + 1)
   }
 
-  if (!session) return <Auth onSignIn={signIn} message={notice} />
+  if (!session) return <Landing onSignIn={signIn} message={notice} />
 
   function openAction(kind, target) {
     setAction({ kind, target })
@@ -145,6 +157,7 @@ function App() {
         <div>
           <h1 id="explore-heading">Find your next<br className="hidden sm:block" /> event.</h1>
           <p>Discover what’s on and reserve your tickets.</p>
+          <a href="#upcoming-heading" className="btn btn-primary">Browse events <span aria-hidden="true">↓</span></a>
         </div>
       </section>}
       {notice && <p className="notice" role="status">{notice}</p>}

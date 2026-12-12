@@ -3,13 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource/host-grotesk": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
