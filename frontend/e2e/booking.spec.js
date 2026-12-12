@@ -11,6 +11,10 @@ async function signIn(page, email, password) {
 async function register(page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Create an account' }).click()
+  await submitRegistration(page)
+}
+
+async function submitRegistration(page) {
   await page.getByLabel('Email').fill(`attendee-${randomUUID()}@example.com`)
   await page.getByLabel('Password').fill('e2e-attendee-password')
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
@@ -134,4 +138,21 @@ test('public landing leads to account creation and explains cancellation', async
   await page.getByRole('link', { name: 'Create your account' }).click()
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
   await expect(page.getByLabel('Email')).toBeInViewport()
+})
+
+test('category sign-up opens filtered events and empty views offer a next step', async ({ page }) => {
+  await page.route(/\/api\/events(?:\/search\?.*)?$/, (route) => route.fulfill({ json: [] }))
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Explore theatre' }).click()
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+  const filtered = page.waitForRequest((request) => new URL(request.url()).searchParams.get('category') === 'theatre')
+  await submitRegistration(page)
+  await filtered
+  await expect(page.getByRole('button', { name: 'Theatre', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('heading', { name: 'No upcoming events yet' })).toBeVisible()
+  await capture(page, 'events-empty')
+  await page.getByRole('button', { name: 'My bookings' }).click()
+  await page.getByRole('button', { name: 'Find an event' }).click()
+  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible()
 })
