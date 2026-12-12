@@ -1,24 +1,13 @@
 import { useState } from 'react'
+import { eventCategories } from './categories'
 import { money, when } from './format'
 
-const categoryBanners = new Map([
-  ['concert', 'banner-concert'],
-  ['conference', 'banner-conference'],
-  ['sports', 'banner-sports'],
-  ['theatre', 'banner-theatre'],
-])
+const categoryBanners = new Map(eventCategories.map(({ value, artwork }) => [value, artwork]))
+const categories = [{ value: '', label: 'All categories' }, ...eventCategories]
 
-const categories = [
-  ['', 'All categories'],
-  ['concert', 'Concerts'],
-  ['conference', 'Conferences'],
-  ['sports', 'Sports'],
-  ['theatre', 'Theatre'],
-]
-
-export function SearchForm({ onSearch }) {
-  const [filtered, setFiltered] = useState(false)
-  const [activeCategory, setActiveCategory] = useState('')
+export function SearchForm({ initialCategory, onSearch }) {
+  const [filtered, setFiltered] = useState(Boolean(initialCategory))
+  const [activeCategory, setActiveCategory] = useState(initialCategory)
 
   function submit(event) {
     event.preventDefault()
@@ -44,7 +33,9 @@ export function SearchForm({ onSearch }) {
   }
 
   return (
-    <form className="search panel" onSubmit={submit} onReset={() => {
+    <form id="event-search" className="search panel" onSubmit={submit} onReset={(event) => {
+      const category = event.currentTarget.elements.namedItem('category')
+      category.defaultValue = ''
       setFiltered(false)
       setActiveCategory('')
       onSearch('')
@@ -57,14 +48,14 @@ export function SearchForm({ onSearch }) {
         {filtered && <button className="btn btn-secondary" type="reset">Clear</button>}
       </div>
       <div className="category-filters" aria-label="Filter by category" role="group">
-        {categories.map(([category, label]) => <button type="button" key={category}
-          aria-pressed={activeCategory === category} onClick={(event) => selectCategory(event, category)}>{label}</button>)}
+        {categories.map(({ value, label }) => <button type="button" key={value}
+          aria-pressed={activeCategory === value} onClick={(event) => selectCategory(event, value)}>{label}</button>)}
       </div>
       <details>
         <summary>More filters</summary>
         <div className="filter-fields">
           <label>Venue<input name="venue" maxLength={120} /></label>
-          <label>Category<input name="category" maxLength={40} placeholder="e.g. concert" /></label>
+          <label>Category<input name="category" defaultValue={initialCategory} maxLength={40} placeholder="e.g. concert" /></label>
           <label>From date<input name="date_from" type="date" /></label>
           <label>To date<input name="date_to" type="date" /></label>
           <label>Minimum price<input name="min_price" type="number" min="0" step="0.01" /></label>
@@ -83,6 +74,7 @@ export function EventCard({ event, now, onBook }) {
   return (
     <article className="event-card panel">
       <div className={`card-banner ${banner}`}>
+        {banner && <span className="category-photo" aria-hidden="true" />}
         <span className="category">{event.category}</span>
         <span className="event-code">{event.code}</span>
       </div>
@@ -99,6 +91,18 @@ export function EventCard({ event, now, onBook }) {
       </div>
     </article>
   )
+}
+
+export function FeaturedEvent({ event, onBook }) {
+  return <aside className="featured-event" aria-label="Featured upcoming event">
+    <span className="ticket-label">Upcoming · {event.category}</span>
+    <h2>{event.name}</h2>
+    <p>{event.venue} · {when(event.starts_at)}</p>
+    <div className="featured-footer">
+      <strong>{money(event.ticket_price)}</strong>
+      <button className="btn btn-primary" onClick={() => onBook(event)}>View tickets</button>
+    </div>
+  </aside>
 }
 
 export function BookingCard({ booking, now, onCancel }) {

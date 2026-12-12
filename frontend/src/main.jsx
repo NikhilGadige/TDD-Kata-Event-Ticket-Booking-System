@@ -8,7 +8,7 @@ import '@fontsource/instrument-sans/latin-700.css'
 import { api } from './api'
 import { ActionDialog } from './ActionDialog'
 import { Brand } from './Auth'
-import { AdminCard, BookingCard, EventCard, SearchForm } from './Events'
+import { AdminCard, BookingCard, EventCard, FeaturedEvent, SearchForm } from './Events'
 import { Landing } from './Landing'
 import './styles.css'
 
@@ -72,10 +72,24 @@ function useRecords(path, token, revision, onExpired) {
   return result?.key === key ? result : null
 }
 
-function RecordList({ result, empty, children }) {
-  if (!result) return <p role="status" className="empty panel">Loading…</p>
+function EmptyState({ title, detail, children }) {
+  return <div className="empty-state panel">
+    <div className="empty-mark" aria-hidden="true"><span className="brand-mark" /></div>
+    <h3>{title}</h3>
+    <p>{detail}</p>
+    {children}
+  </div>
+}
+
+function RecordList({ result, empty, cards = false, children }) {
+  if (!result) return cards
+    ? <div className="event-grid" role="status">
+      <span className="sr-only">Loading events…</span>
+      {[0, 1, 2].map((slot) => <div className="event-skeleton panel" key={slot} aria-hidden="true" />)}
+    </div>
+    : <p role="status" className="empty panel">Loading…</p>
   if (result.error) return <p className="error" role="alert">{result.error}</p>
-  if (!result.items.length) return <p className="empty panel">{empty}</p>
+  if (!result.items.length) return empty
   return children(result.items)
 }
 
@@ -107,6 +121,9 @@ function App() {
   if (view === 'bookings') path = '/bookings/me'
   if (view === 'admin') path = '/events?include_past=true'
   const result = useRecords(path, token, revision, onExpired)
+  const featured = view === 'events'
+    ? result?.items?.find((event) => event.seats_available > 0 && Date.parse(event.starts_at) > clock)
+    : undefined
 
   useEffect(() => {
     if (!token) return
@@ -114,10 +131,11 @@ function App() {
     return () => clearInterval(timer)
   }, [token])
 
-  function signIn(nextSession) {
+  function signIn(nextSession, category) {
     sessionStorage.setItem(sessionKey, JSON.stringify(nextSession))
     setClock(Date.now())
     setSession(nextSession)
+    setQuery(category ? new URLSearchParams({ category }).toString() : '')
     setNotice('')
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     window.scrollTo(0, 0)
@@ -159,35 +177,55 @@ function App() {
           <p>Discover what’s on and reserve your tickets.</p>
           <a href="#upcoming-heading" className="btn btn-primary">Browse events <span aria-hidden="true">↓</span></a>
         </div>
+        {featured && <FeaturedEvent event={featured} onBook={(target) => openAction('book', target)} />}
       </section>}
       {notice && <p className="notice" role="status">{notice}</p>}
-      {view === 'events' && <section aria-labelledby="upcoming-heading">
+      {view === 'events' && <section className="page-section" aria-labelledby="upcoming-heading">
         <div className="section-heading">
           <h2 id="upcoming-heading">Upcoming events</h2>
           {result?.items && <p className="muted">{result.items.length} {result.items.length === 1 ? 'event' : 'events'}</p>}
         </div>
-        <SearchForm onSearch={(nextQuery) => {
+        <SearchForm initialCategory={new URLSearchParams(query).get('category') || ''} onSearch={(nextQuery) => {
           setQuery(nextQuery)
           setRevision((value) => value + 1)
         }} />
-        <RecordList result={result} empty={query ? 'No events match your filters.' : 'There are no upcoming events.'}>
+        <RecordList result={result} cards empty={query
+          ? <EmptyState title="No events match your filters"
+            detail="Try a different category, date range or search term.">
+            <button className="btn btn-secondary" type="reset" form="event-search">Clear filters</button>
+          </EmptyState>
+          : <EmptyState title="No upcoming events yet"
+            detail="Events will appear here once an organizer publishes them.">
+            {session.user.role === 'admin'
+              ? <button className="btn btn-primary" onClick={() => {
+                navigate('admin')
+                openAction('create')
+              }}>Create an event</button>
+              : <button className="btn btn-secondary" onClick={() => setRevision((value) => value + 1)}>Refresh events</button>}
+          </EmptyState>}>
           {(events) => <div className="event-grid">{events.map((event) => <EventCard key={event.id}
             event={event} now={clock} onBook={(target) => openAction('book', target)} />)}</div>}
         </RecordList>
       </section>}
-      {view === 'bookings' && <section aria-labelledby="bookings-heading">
+      {view === 'bookings' && <section className="page-section" aria-labelledby="bookings-heading">
         <div className="section-heading"><h1 id="bookings-heading">My bookings</h1></div>
-        <RecordList result={result} empty="You haven’t booked any tickets yet.">
+        <RecordList result={result} empty={<EmptyState title="No bookings yet"
+          detail="Your confirmed and cancelled tickets will appear here.">
+          <button className="btn btn-primary" onClick={() => navigate('events')}>Find an event</button>
+        </EmptyState>}>
           {(bookings) => <div className="record-list">{bookings.map((booking) => <BookingCard key={booking.id}
             booking={booking} now={clock} onCancel={(target) => openAction('cancel', target)} />)}</div>}
         </RecordList>
       </section>}
-      {view === 'admin' && <section aria-labelledby="admin-heading">
+      {view === 'admin' && <section className="page-section" aria-labelledby="admin-heading">
         <div className="section-heading">
           <h1 id="admin-heading">Manage events</h1>
           <button className="btn btn-primary" onClick={() => openAction('create')}>New event</button>
         </div>
-        <RecordList result={result} empty="There are no events to manage.">
+        <RecordList result={result} empty={<EmptyState title="No events to manage"
+          detail="Create an event to set its date, ticket price and capacity.">
+          <button className="btn btn-primary" onClick={() => openAction('create')}>Create your first event</button>
+        </EmptyState>}>
           {(events) => <div className="record-list">{events.map((event) => <AdminCard key={event.id}
             event={event} onAction={openAction} />)}</div>}
         </RecordList>
