@@ -38,6 +38,8 @@ Embedding keeps each inventory mutation atomic on a standalone MongoDB instance.
 
 ## Artwork
 
+The public landing page introduces the booking workflow and links to account creation and sign-in. The dark theme uses self-hosted Host Grotesk for headings and Instrument Sans for body copy. The event dashboard adds category shortcuts to the existing combined search.
+
 The bundled [stage photograph](../frontend/public/stage.png) was generated using the built-in OpenAI ImageGen tool with this prompt.
 
 > Photorealistic editorial photograph for the right half of a sophisticated live event discovery dashboard hero. Very wide crop. A small anonymous audience seen from behind in silhouette in a dark indoor venue. Cyan spotlights and purple haze converge on a small distant stage, especially on the right. Black plum shadows on the left for a gradient into a dark interface. Cinematic low-light event photography, slight natural grain, crisp highlights, realistic atmospheric texture. No readable text, no logos, no lettering or watermarks.

@@ -66,6 +66,12 @@ To build the frontend, run `npm run build` from `frontend`. Serve the generated 
 
 ## Screenshots
 
+**Public landing page**
+
+![Gather landing page with a framed live-event photo and account navigation](docs/screenshots/landing.png)
+
+[View the mobile landing page](docs/screenshots/landing-mobile.png)
+
 **Event discovery and availability**
 
 ![Upcoming events with search and a sold-out event](docs/screenshots/events.png)
