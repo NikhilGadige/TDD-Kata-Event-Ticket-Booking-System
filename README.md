@@ -8,18 +8,31 @@ The REST API uses Python, FastAPI, and MongoDB. The single-page application uses
 
 Install Python 3.11+, Node.js 20+, and MongoDB Community Server 8. Start MongoDB before the API. The default URI is `mongodb://127.0.0.1:27017`. A local MongoDB service, a container, or an external MongoDB URI can provide persistence.
 
+### Configure the backend environment
+
+Create **`backend/.env`** by copying [`backend/.env.example`](backend/.env.example). This file is ignored by Git. Generate a secret with `python -c "import secrets; print(secrets.token_hex(32))"` and paste the output into `JWT_SECRET`. Choose your own administrator password.
+
+| Variable | Local value |
+| --- | --- |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017` for the local MongoDB service |
+| `MONGODB_DATABASE` | `ticket_booking` |
+| `JWT_SECRET` | Generated secret of at least 32 bytes |
+| `ADMIN_EMAIL` | Email for the initial administrator |
+| `ADMIN_PASSWORD` | Password of at least 8 characters for the initial administrator |
+
+Set both administrator fields to bootstrap an account, or leave both empty. If the account already exists, use its original password. Keep the same JWT secret across restarts to preserve existing sessions.
+
 ### Start the API on Windows
 
-Run these PowerShell commands from the repository root. Choose your own administrator password.
+Run these PowerShell commands from the repository root. If you already created and configured `backend/.env`, skip the copy step.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements-test.txt
-$env:JWT_SECRET = python -c "import secrets; print(secrets.token_hex(32))"
-$env:ADMIN_EMAIL = 'organizer@example.com'
-$env:ADMIN_PASSWORD = 'replace-with-your-password'
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+# Fill in backend/.env before starting the API.
 Set-Location backend
-..\.venv\Scripts\python.exe -m uvicorn booking.main:create_app --factory --reload
+..\.venv\Scripts\python.exe -m uvicorn booking.main:create_app --factory --env-file .env --reload
 ```
 
 ### Start the API on macOS or Linux
@@ -27,14 +40,13 @@ Set-Location backend
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r backend/requirements-test.txt
-export JWT_SECRET="$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(32))')"
-export ADMIN_EMAIL='organizer@example.com'
-export ADMIN_PASSWORD='replace-with-your-password'
+cp -n backend/.env.example backend/.env
+# Fill in backend/.env before starting the API.
 cd backend
-../.venv/bin/python -m uvicorn booking.main:create_app --factory --reload
+../.venv/bin/python -m uvicorn booking.main:create_app --factory --env-file .env --reload
 ```
 
-The API runs at `http://127.0.0.1:8000`. Open `/docs` on that server for the interactive OpenAPI reference. To change MongoDB settings, set `MONGODB_URI` and `MONGODB_DATABASE` before starting the API. The default database is `ticket_booking`. Use a stable `JWT_SECRET` of at least 32 bytes to keep existing sessions valid across restarts.
+The API runs at `http://127.0.0.1:8000`. Open `/docs` on that server for the interactive OpenAPI reference. The API also accepts process environment variables, which take precedence over values in the file.
 
 ### Start the frontend
 
@@ -46,7 +58,9 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` to FastAPI. Sign in with the configured administrator credentials, open **Manage events**, and create an event with a future start time and available seats. Sign out and create a separate attendee account to try browsing, booking, and cancellation. The app displays times in the browser’s timezone and prices in USD.
+Open `http://localhost:5173`. The frontend needs no environment file for the default setup. Vite proxies `/api` to FastAPI at `http://127.0.0.1:8000`. If you change the API port, set `API_PROXY_TARGET` in the frontend terminal before starting Vite.
+
+Sign in with the configured administrator credentials, open **Manage events**, and create an event with a future start time and available seats. Sign out and create a separate attendee account to try browsing, booking, and cancellation. The app displays times in the browser’s timezone and prices in USD.
 
 To build the frontend, run `npm run build` from `frontend`. Serve the generated `frontend/dist` files with `/api` routed to FastAPI on the same origin.
 
