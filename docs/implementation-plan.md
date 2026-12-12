@@ -13,14 +13,20 @@ FastAPI serves the REST contract. React consumes it using Vite's development pro
 
 The Git history will preserve genuine failing tests before their implementation. Refactoring follows a passing suite. Each AI-assisted commit includes a co-author trailer. The GitHub repository is created by the candidate, and the local history is retained when the remote is attached.
 
-## Assignment coverage
+## Assignment verification
 
-| Assignment area | Implementation and evidence |
+| Assignment area | Verification |
 | --- | --- |
-| Registration, login, tokens, and role enforcement | `backend/booking/auth.py`, API tests, and browser registration |
-| Event management, unique codes, discovery, and search | `backend/booking/events.py`, event API tests, and organizer browser flow |
-| Booking, price capture, ownership, cancellation, and inventory | `backend/booking/bookings.py` and booking integration tests against MongoDB |
-| Responsive React and Tailwind SPA | `frontend/src/`, the Playwright workflows, and the README screenshots |
-| Test-first workflow and co-authorship | Local Git history and [test report](test-report.md) |
-| Original AI sessions | [prompts/](../prompts/) holds original conversation exports or share links for submission |
-| Setup, architecture, and reproducibility | [README](../README.md) and [technical guide](technical-guide.md) |
+| REST backend and persistent database | FastAPI serves the assignment routes, and the integration tests run against MongoDB. |
+| Account authentication and administrator access | API and browser tests verify registration and login. Protected routes check JWTs and distinguish administrator access from attendee access. |
+| Event data and administrator operations | The API schema defines every required event field. Tests cover creation, replacement of event details, deletion, seat additions, validation, and duplicate codes on creation and update. |
+| Upcoming events and search | API tests cover start-time ordering, name, venue, category, date and price ranges. Browser tests verify listing, category shortcuts, and name search. |
+| Booking and inventory | Tests cover integer validation, available capacity, past events, and concurrent booking. Successful bookings retain the owner, event, count, price at purchase, booking time, and status. |
+| Personal bookings and cancellation | Tests cover owner-only access to cancellation, the start-time cutoff, status, stock restoration, repeated cancellation, and concurrent cancellation. The browser workflow verifies the reservation and restored availability. |
+| Responsive attendee and administrator UI | The HTML5, React, CSS and Tailwind SPA has sign-in and registration, event discovery, quantity selection, a disabled booking action when unavailable, personal booking history, and organizer forms. Browser tests and screenshots cover desktop and mobile. |
+| TDD, Git, and fresh repository | Git history starts with this kata’s setup on December 12, 2026. The [test report](test-report.md#red-green-and-refactor-evidence) links test-first, passing implementation, and refactor milestones. |
+| AI co-authorship and disclosure | AI-assisted commits carry a co-author trailer. The [README](../README.md#my-ai-usage) explains the tools, how they were used, and their effect on the workflow. |
+| Setup, screenshots, and test report | The repository contains the project, [README](../README.md), [screenshots](../README.md#screenshots), [technical guide](technical-guide.md), and [test report](test-report.md). |
+| Public repository or verified bundle | **Pending.** Authenticated Git operations work. Anonymous GitHub requests returned 404. Make the repository public and verify anonymous access, or submit a verified Git bundle. |
+| Original AI sessions | **Pending.** Add the original exports or public share links for every assessment AI session to [`prompts/`](../prompts/). |
+| Live deployment | Optional under the assignment. The README documents the local run. |

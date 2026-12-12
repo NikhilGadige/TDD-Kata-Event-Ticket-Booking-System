@@ -82,6 +82,8 @@ To build the frontend, run `npm run build` from `frontend`. Serve the generated 
 
 ![A confirmed booking with a cancellation action](docs/screenshots/my-bookings.png)
 
+[View the glass booking form](docs/screenshots/booking-form.png)
+
 **Organizer event management**
 
 ![Organizer list with edit, add seats, and delete controls](docs/screenshots/admin.png)
@@ -90,7 +92,7 @@ To build the frontend, run `npm run build` from `frontend`. Serve the generated 
 
 - [Test report and reproduction commands](docs/test-report.md)
 - [API contract and data model](docs/technical-guide.md)
-- [Implementation plan and assignment coverage](docs/implementation-plan.md)
+- [Implementation plan and assignment verification](docs/implementation-plan.md)
 
 Git records the failing tests, passing implementations, and a backend refactor as separate commits. View the development sequence with `git log --reverse --oneline`.
 
